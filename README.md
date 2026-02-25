@@ -1,42 +1,31 @@
-# sv
+# siv-reprex-vite8
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+Minimal repro for `svelte-inspect-value` CSS bug with Vite 8.
 
-## Creating a project
+## Problem
 
-If you're seeing this, you've probably already done this step. Congrats!
+- `svelte-inspect-value@0.10.0` has invalid CSS in 3 files:
+  - `dist/Panel.svelte` (line 644)
+  - `dist/Wrapper.svelte` (line 340)
+  - `dist/vars.css` (line 106)
+- The bug: `var(var(--text-search-highlight-color, var(--base0A)))` — the first argument to `var()` must be a `<dashed-ident>` (e.g. `--foo`), not another `var()` call ([spec](https://drafts.csswg.org/css-variables/#funcdef-var))
+- Vite 7 used esbuild for CSS minification — esbuild doesn't error on this, so the invalid `var()` never broke builds
+- Vite 8 defaults to [LightningCSS](https://lightningcss.dev/) for CSS minification ([migration guide](https://main.vitejs.dev/guide/migration)), which parses CSS and rejects this
 
-```sh
-# create a new project
-npx sv create my-app
+## Fix
+
+- pnpm patch in `patches/svelte-inspect-value@0.10.0.patch`
+- Fixes `var(var(...))` to `var(...)` in all 3 files
+- Applied via `pnpm.patchedDependencies` in `package.json`
+
+## Reproduction
+
+```bash
+pnpm install
+pnpm build
 ```
 
-To recreate this project with the same configuration:
-
-```sh
-# recreate this project
-pnpm dlx sv create --template minimal --no-types --install pnpm siv-reprex-vite8
-```
-
-## Developing
-
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
-
-```sh
-npm run dev
-
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+> the repo has 3 commits:  
+> - `init` Vite 7 setup - works  
+> - `build: vite 8` Vite 8 setup - fails  
+> - `pnpm patch` applies patch from `/patches/svelte-inspect-value@0.10.0.patch` - works  

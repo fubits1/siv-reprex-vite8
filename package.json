@@ -18,5 +18,10 @@
   },
   "dependencies": {
     "svelte-inspect-value": "^0.10.0"
+  },
+  "pnpm": {
+    "patchedDependencies": {
+      "svelte-inspect-value@0.10.0": "patches/svelte-inspect-value@0.10.0.patch"
+    }
   }
 }

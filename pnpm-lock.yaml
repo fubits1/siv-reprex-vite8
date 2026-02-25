@@ -4,13 +4,18 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  svelte-inspect-value@0.10.0:
+    hash: e56f6b3dd61733dcde339a6ec4223f98c69b43ba6b9d935c04b06384467231c8
+    path: patches/svelte-inspect-value@0.10.0.patch
+
 importers:
 
   .:
     dependencies:
       svelte-inspect-value:
         specifier: ^0.10.0
-        version: 0.10.0(svelte@5.53.5)
+        version: 0.10.0(patch_hash=e56f6b3dd61733dcde339a6ec4223f98c69b43ba6b9d935c04b06384467231c8)(svelte@5.53.5)
     devDependencies:
       '@sveltejs/adapter-auto':
         specifier: ^7.0.1
@@ -1027,7 +1032,7 @@ snapshots:
 
   source-map-js@1.2.1: {}
 
-  svelte-inspect-value@0.10.0(svelte@5.53.5):
+  svelte-inspect-value@0.10.0(patch_hash=e56f6b3dd61733dcde339a6ec4223f98c69b43ba6b9d935c04b06384467231c8)(svelte@5.53.5):
     dependencies:
       esm-env: 1.2.2
       fast-deep-equal: 3.1.3
